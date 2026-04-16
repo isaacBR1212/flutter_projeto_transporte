@@ -1,0 +1,33 @@
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/material.dart';
+import 'view/login_view.dart'; 
+
+void main() {
+  runApp(
+    DevicePreview(
+      enabled: true, 
+      builder: (context) => const MainApp(),
+    ),
+  );
+}
+
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      useInheritedMediaQuery: true, 
+      locale: DevicePreview.locale(context),
+      builder: DevicePreview.appBuilder,
+      
+      title: 'Transporte Acadêmico',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0083B0)),
+        useMaterial3: true,  
+      ),
+      home: const LoginView(), 
+    );
+  }
+}
