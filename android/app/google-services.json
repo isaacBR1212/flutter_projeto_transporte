@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "5721164638",
+    "project_id": "transporte-teste",
+    "storage_bucket": "transporte-teste.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:5721164638:android:5a5078c054084ea40cddcf",
+        "android_client_info": {
+          "package_name": "com.example.flutter_projeto_transporte"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCS6a4lnafhxCx9ptrq2BFiW4m85n0qxL0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

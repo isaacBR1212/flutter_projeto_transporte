@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../controller/recuperar_senha_controller.dart';
 
 class RecuperarSenhaView extends StatefulWidget {
   const RecuperarSenhaView({super.key});
@@ -9,6 +10,14 @@ class RecuperarSenhaView extends StatefulWidget {
 
 class _RecuperarSenhaViewState extends State<RecuperarSenhaView> {
   final _emailController = TextEditingController();
+  final _controller = RecuperarSenhaController();
+  bool _isLoading = false;
+
+  Future<void> _enviar() async {
+    setState(() => _isLoading = true);
+    await _controller.enviarEmail(context, _emailController.text);
+    if (mounted) setState(() => _isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +40,10 @@ class _RecuperarSenhaViewState extends State<RecuperarSenhaView> {
                 const SizedBox(height: 20),
                 const Text(
                   "Recuperar Senha",
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 const Text(
@@ -40,37 +52,43 @@ class _RecuperarSenhaViewState extends State<RecuperarSenhaView> {
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
                 const SizedBox(height: 30),
-                
-                // Campo E-mail 
                 TextField(
                   controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'E-mail cadastrado',
                     labelStyle: TextStyle(color: Colors.white70),
                     prefixIcon: Icon(Icons.email, color: Colors.white70),
-                    enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
-                    focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2)),
+                    enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white)),
+                    focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white, width: 2)),
                   ),
                 ),
                 const SizedBox(height: 40),
-                
                 SizedBox(
                   width: double.infinity,
                   height: 50,
                   child: OutlinedButton(
-                    onPressed: () {
-                    },
+                    onPressed: _isLoading ? null : _enviar,
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.white, width: 2),
                     ),
-                    child: const Text("SOLICITAR RECUPERAÇÃO", style: TextStyle(color: Colors.white)),
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : const Text("SOLICITAR RECUPERAÇÃO",
+                            style: TextStyle(color: Colors.white)),
                   ),
                 ),
-                
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Voltar para o Login", style: TextStyle(color: Colors.white70)),
+                  child: const Text("Voltar para o Login",
+                      style: TextStyle(color: Colors.white70)),
                 ),
               ],
             ),

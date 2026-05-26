@@ -1,30 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../controller/aviso_controller.dart';
+import 'form_aviso_view.dart';
 
 class MuralAvisosView extends StatelessWidget {
   const MuralAvisosView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> avisos = [
-      {
-        'titulo': 'Atraso na Van #12',
-        'mensagem': 'Devido ao trânsito na Rodovia Anhanguera, chegaremos com 15 min de atraso.',
-        'data': '10 min atrás',
-        'urgente': true
-      },
-      {
-        'titulo': 'Troca de Veículo',
-        'mensagem': 'Hoje a rota de Ribeirão será feita pelo ônibus da empresa parceira.',
-        'data': '1 hora atrás',
-        'urgente': false
-      },
-      {
-        'titulo': 'Confirmação de Retorno',
-        'mensagem': 'A saída da FATEC hoje será pontualmente às 22:15.',
-        'data': '3 horas atrás',
-        'urgente': false
-      },
-    ];
+    final controller = AvisoController();
 
     return Scaffold(
       appBar: AppBar(
@@ -32,29 +16,139 @@ class MuralAvisosView extends StatelessWidget {
         backgroundColor: const Color(0xFF0083B0),
         foregroundColor: Colors.white,
       ),
-      body: ListView.builder(
-        itemCount: avisos.length,
-        itemBuilder: (context, index) {
-          final aviso = avisos[index];
-          return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-            child: ListTile(
-              leading: Icon(
-                aviso['urgente'] ? Icons.warning : Icons.info,
-                color: aviso['urgente'] ? Colors.red : Colors.blue,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFF0083B0),
+        foregroundColor: Colors.white,
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const FormAvisoView()),
+          );
+        },
+        child: const Icon(Icons.add_alert),
+      ),
+      // RF005 - StreamBuilder para avisos em tempo real
+      body: StreamBuilder<QuerySnapshot>(
+        stream: controller.streamAvisos(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text(
+                'Erro ao carregar avisos.\nVerifique sua conexão.',
+                textAlign: TextAlign.center,
               ),
-              title: Text(aviso['titulo'], style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            );
+          }
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final docs = snapshot.data?.docs ?? [];
+
+          if (docs.isEmpty) {
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 5),
-                  Text(aviso['mensagem']),
-                  const SizedBox(height: 5),
-                  Text(aviso['data'], style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  Icon(Icons.notifications_none, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text(
+                    'Nenhum aviso no momento.\nToque em + para publicar.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey, fontSize: 16),
+                  ),
                 ],
               ),
-              isThreeLine: true,
-            ),
+            );
+          }
+
+          return ListView.builder(
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final doc = docs[index];
+              final data = doc.data() as Map<String, dynamic>;
+              final docId = doc.id;
+              final urgente = data['urgente'] == true;
+
+              return Card(
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                child: ListTile(
+                  leading: Icon(
+                    urgente ? Icons.warning : Icons.info,
+                    color: urgente ? Colors.red : Colors.blue,
+                  ),
+                  title: Text(
+                    data['titulo'] ?? '',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text(data['mensagem'] ?? ''),
+                      if ((data['rota'] ?? '').isNotEmpty)
+                        Text('Rota: ${data['rota']}',
+                            style: const TextStyle(
+                                fontSize: 11, color: Colors.grey)),
+                    ],
+                  ),
+                  isThreeLine: true,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Editar (RF004)
+                      IconButton(
+                        icon: const Icon(Icons.edit,
+                            size: 20, color: Colors.grey),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FormAvisoView(
+                                docId: docId,
+                                dadosIniciais: data,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      // Deletar
+                      IconButton(
+                        icon: const Icon(Icons.delete,
+                            size: 20, color: Colors.red),
+                        onPressed: () async {
+                          final confirma = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: const Text('Remover aviso'),
+                              content: const Text(
+                                  'Deseja remover este aviso?'),
+                              actions: [
+                                TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: const Text('Cancelar')),
+                                TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: const Text('Remover',
+                                        style:
+                                            TextStyle(color: Colors.red))),
+                              ],
+                            ),
+                          );
+                          if (confirma == true && context.mounted) {
+                            await controller.deletarAviso(context, docId);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

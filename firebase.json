@@ -1,0 +1,37 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "transporte-teste",
+          "appId": "1:5721164638:android:5a5078c054084ea40cddcf",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "transporte-teste",
+          "configurations": {
+            "android": "1:5721164638:android:5a5078c054084ea40cddcf",
+            "web": "1:5721164638:web:6987dd4dab4e43970cddcf",
+            "windows": "1:5721164638:web:b6956700f21211130cddcf"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
